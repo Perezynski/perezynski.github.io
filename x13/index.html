@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voltix X13 — Estúdio 3D Interativo</title>
+  <style>
+    :root {
+      --green: #1482f5;
+      --green-dark: #0b5cc4;
+      --green-soft: #eff6ff;
+      --ink: #0f172a;
+      --slate: #334155;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --card-bg: rgba(255, 255, 255, 0.88);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(620px 380px at 4% -2%, rgba(20, 130, 245, 0.13), transparent 70%),
+        radial-gradient(680px 440px at 98% 2%, rgba(20, 130, 245, 0.11), transparent 70%),
+        linear-gradient(180deg, #ffffff 0%, #f1f6fc 100%);
+    }
+    /* Subtle top-right dot matrix matching render */
+    body::before {
+      content: ''; position: fixed; top: 0; right: 0; width: 360px; height: 260px;
+      background-image: radial-gradient(rgba(20, 130, 245, 0.24) 1.5px, transparent 1.5px);
+      background-size: 11px 11px;
+      mask-image: radial-gradient(ellipse at top right, black 10%, transparent 72%);
+      -webkit-mask-image: radial-gradient(ellipse at top right, black 10%, transparent 72%);
+      pointer-events: none; z-index: 1;
+    }
+
+    #canvas-wrap {
+      position: fixed; inset: 0; z-index: 2; cursor: grab;
+    }
+    #canvas-wrap:active { cursor: grabbing; }
+    #canvas-wrap.hovering-part { cursor: pointer; }
+
+    /* Top Bar & Title Block */
+    .topbar {
+      position: fixed; top: 12px; left: 24px; right: 24px; z-index: 14;
+      display: flex; justify-content: space-between; align-items: center;
+      pointer-events: none;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; pointer-events: auto; }
+    .brand-icon {
+      width: 32px; height: 32px; border-radius: 9px; background: var(--green);
+      display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 17px;
+      box-shadow: 0 4px 12px rgba(20, 130, 245, 0.28);
+    }
+    .brand-name { font-weight: 800; font-size: 20px; letter-spacing: -0.02em; }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; pointer-events: auto; }
+    .live-pill, .btn-top {
+      height: 32px; padding: 0 13px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92); border: 1px solid var(--border);
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 12.5px; font-weight: 600; color: var(--ink);
+      backdrop-filter: blur(8px); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .btn-top { cursor: pointer; transition: all 0.16s ease; }
+    .btn-top:hover { border-color: var(--green); color: var(--green-dark); background: var(--green-soft); }
+    .btn-top.active { background: var(--green); color: #fff; border-color: var(--green); }
+    .dot-live {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--green);
+      box-shadow: 0 0 0 4px rgba(20, 130, 245, 0.18);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+    .hero-header {
+      position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+      text-align: center; z-index: 12; pointer-events: none; width: min(92vw, 660px);
+    }
+    .hero-kicker {
+      font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+    }
+    .hero-kicker span { color: var(--green); }
+    .hero-title { font-size: clamp(20px, 2.1vw, 27px); font-weight: 800; letter-spacing: -0.03em; margin-top: 1px; }
+    .hero-rule { width: 56px; height: 3px; border-radius: 2px; background: var(--green); margin: 6px auto 5px; }
+    .hero-sub { font-size: 12px; font-weight: 600; color: var(--muted); }
+
+    /* Stage Pills */
+    .stage-pills {
+      display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+      margin-top: 8px; pointer-events: auto;
+    }
+    .stage-pill {
+      height: 29px; padding: 0 12px 0 9px; border-radius: 999px;
+      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.92);
+      color: var(--slate); font-size: 12px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+      transition: all 0.18s ease; backdrop-filter: blur(8px);
+    }
+    .stage-pill:hover { border-color: var(--green); color: var(--green-dark); transform: translateY(-1px); }
+    .stage-pill.active {
+      background: var(--green-soft); border-color: var(--green); color: var(--green-dark);
+      box-shadow: 0 4px 12px rgba(20, 130, 245, 0.15);
+    }
+    .pill-ico {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 1.8px solid #94a3b8; display: grid; place-items: center; font-size: 7.5px;
+    }
+    .stage-pill.active .pill-ico { border-color: var(--green); color: var(--green); }
+
+    /* Auto-Tour Focus Mode & Bottom Caption Bar */
+    body.autotour-active .hero-sub,
+    body.autotour-active .hero-rule,
+    body.autotour-active .stage-pills {
+      display: none;
+    }
+    .bottom-dock {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    body.autotour-active .bottom-dock {
+      opacity: 0; pointer-events: none; transform: translate(-50%, 24px);
+    }
+    #tour-banner {
+      position: fixed; bottom: 18px; left: 50%;
+      transform: translate(-50%, 18px); opacity: 0; pointer-events: none;
+      z-index: 15; width: min(92vw, 680px);
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid rgba(20, 130, 245, 0.25);
+      border-radius: 16px; overflow: hidden;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.11);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    body.autotour-active #tour-banner {
+      opacity: 1; pointer-events: auto; transform: translate(-50%, 0);
+    }
+    .tour-progress-track {
+      height: 3.5px; width: 100%; background: #e2e8f0; overflow: hidden;
+    }
+    #tour-progress-bar {
+      height: 100%; width: 0%; background: var(--green);
+      transition: width 0.08s linear;
+    }
+    .tour-banner-inner {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 11px 16px;
+    }
+    .tour-text { min-width: 0; flex: 1; }
+    .tour-meta { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    #tour-step {
+      font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em;
+      color: var(--green-dark); background: var(--green-soft);
+      border: 1px solid rgba(20, 130, 245, 0.25);
+      padding: 2px 8px; border-radius: 999px;
+    }
+    #tour-title { font-size: 15px; font-weight: 800; color: var(--ink); }
+    #tour-desc { font-size: 13px; color: var(--slate); line-height: 1.35; margin-top: 4px; }
+    .tour-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .tour-btn {
+      height: 32px; padding: 0 11px; border-radius: 9px;
+      border: 1px solid var(--border); background: #fff; color: var(--ink);
+      font-size: 12.5px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .tour-btn:hover { border-color: var(--green); color: var(--green-dark); background: var(--green-soft); }
+    .tour-btn.stop {
+      background: var(--green); color: #fff; border-color: var(--green); padding: 0 13px;
+    }
+    .tour-btn.stop:hover { background: var(--green-dark); border-color: var(--green-dark); color: #fff; }
+
+    /* Left Vertical Section Nav */
+    .left-nav {
+      position: fixed; left: 32px; top: 50%; transform: translateY(-50%);
+      z-index: 10; border-left: 2px solid var(--border); padding-left: 14px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .nav-item { cursor: pointer; transition: all 0.15s ease; }
+    .nav-item .nav-title { font-size: 14px; font-weight: 600; color: #94a3b8; }
+    .nav-item:hover .nav-title { color: var(--slate); }
+    .nav-item.active { position: relative; }
+    .nav-item.active::before {
+      content: ''; position: absolute; left: -16px; top: 2px; bottom: 2px;
+      width: 3px; border-radius: 2px; background: var(--green);
+    }
+    .nav-item.active .nav-title { color: var(--ink); font-weight: 800; }
+    .nav-sub { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.35; display: none; }
+    .nav-item.active .nav-sub { display: block; }
+
+    /* Right Telemetry Cards */
+    .telemetry {
+      position: fixed; right: 32px; top: 50%; transform: translateY(-50%);
+      z-index: 10; width: 178px; display: flex; flex-direction: column; gap: 10px;
+      pointer-events: none;
+    }
+    .t-card {
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px;
+      padding: 11px 13px; backdrop-filter: blur(10px);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    .color-card {
+      pointer-events: auto;
+    }
+    .color-name {
+      font-size: 12.5px; font-weight: 800; color: var(--ink); margin-top: 3px;
+      letter-spacing: -0.01em;
+    }
+    .color-swatches {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      margin-top: 9px;
+    }
+    .color-swatch {
+      width: 24px; height: 24px; border-radius: 50%; padding: 0;
+      border: 2px solid rgba(15, 23, 42, 0.14);
+      cursor: pointer; position: relative; flex-shrink: 0;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .color-swatch:hover {
+      transform: scale(1.14);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
+    }
+    .color-swatch.active {
+      border-color: var(--green);
+      box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--green);
+      transform: scale(1.08);
+    }
+    .swatch-branco   { background: radial-gradient(circle at 32% 30%, #ffffff 0%, #eceef0 68%, #cfd4da 100%); }
+    .swatch-vermelho { background: radial-gradient(circle at 32% 30%, #ef4444 0%, #c8202a 58%, #8f121a 100%); }
+    .swatch-azul     { background: linear-gradient(135deg, #3b82f6 0%, #2a4fb0 46%, #7c3aed 82%, #22d3ee 100%); }
+    .swatch-preto    { background: radial-gradient(circle at 32% 30%, #4b4f58 0%, #2a2c31 56%, #14161a 100%); }
+    .swatch-cinza    { background: radial-gradient(circle at 32% 30%, #cbd1d8 0%, #8d939b 58%, #5e646d 100%); }
+    .t-label { font-size: 10px; font-weight: 800; letter-spacing: 0.06em; color: var(--muted); }
+    .t-val { font-size: 25px; font-weight: 800; color: var(--ink); margin-top: 2px; }
+    .t-val small { font-size: 13px; font-weight: 600; color: var(--muted); }
+    .t-bar { height: 5px; background: #e2e8f0; border-radius: 99px; margin-top: 7px; overflow: hidden; }
+    .t-bar-fill { height: 100%; background: var(--green); border-radius: 99px; transition: width 0.2s ease; }
+    .cells-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 7px; }
+    .cell-pip { height: 16px; border-radius: 3px; background: var(--green); transition: opacity 0.2s; }
+
+    /* Bottom Interactive Part Dock */
+    .bottom-dock {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      z-index: 12; width: min(95vw, 1080px);
+      background: rgba(255, 255, 255, 0.90); border: 1px solid var(--border);
+      border-radius: 18px; padding: 11px 16px; backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .dock-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .hint-badge {
+      font-size: 12.5px; font-weight: 600; color: var(--slate);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .hint-badge kbd {
+      background: var(--green-soft); color: var(--green-dark); border: 1px solid rgba(20,130,245,0.35);
+      padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700;
+    }
+    .sliders-group { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .slider-item { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--slate); }
+    .slider-item input[type="range"] {
+      width: 125px; accent-color: var(--green); cursor: pointer;
+    }
+    .slider-val { min-width: 42px; text-align: right; color: var(--green-dark); font-variant-numeric: tabular-nums; }
+
+    .parts-strip {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    }
+    .part-chip {
+      height: 29px; padding: 0 11px; border-radius: 8px;
+      border: 1px solid var(--border); background: #fff;
+      font-size: 12px; font-weight: 600; color: var(--slate);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .part-chip:hover { border-color: var(--green); color: var(--green-dark); }
+    .part-chip.open {
+      background: var(--green); color: #fff; border-color: var(--green);
+      box-shadow: 0 3px 9px rgba(20, 130, 245, 0.25);
+    }
+    .part-chip .chip-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: #cbd5e1;
+    }
+    .part-chip.open .chip-dot { background: #fff; }
+    .btn-reset {
+      margin-left: auto; height: 29px; padding: 0 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: #f8fafc; color: var(--ink);
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn-reset:hover { background: #e2e8f0; }
+
+    /* Hover Tooltip */
+    #part-tooltip {
+      position: fixed; z-index: 30; pointer-events: none;
+      background: rgba(15, 23, 42, 0.92); color: #fff;
+      padding: 7px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+      transform: translate(14px, -50%);
+      opacity: 0; transition: opacity 0.12s ease;
+      white-space: nowrap;
+    }
+    #part-tooltip .tt-action {
+      color: #60a5fa; font-size: 11px; font-weight: 700; display: block; margin-top: 1px;
+    }
+
+    /* SVG 2D Leader-Line Callout Overlay */
+    #callout-svg {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      z-index: 11; pointer-events: none;
+    }
+
+    /* Loading Overlay */
+    #loader {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      transition: opacity 0.35s ease;
+    }
+    #loader.hidden { opacity: 0; pointer-events: none; }
+    .spinner {
+      width: 42px; height: 42px; border-radius: 50%;
+      border: 3.5px solid #e2e8f0; border-top-color: var(--green);
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #loader-txt { font-size: 14px; font-weight: 700; color: var(--slate); }
+
+    @media (max-width: 1220px) {
+      .live-pill { display: none; }
+    }
+    @media (max-width: 1080px) {
+      .hero-header { top: 54px; }
+    }
+    @media (max-width: 980px) {
+      .left-nav, .telemetry, .hint-badge { display: none; }
+      .bottom-dock { padding: 8px 10px; bottom: 8px; gap: 7px; }
+      .tour-banner-inner { padding: 10px 12px; gap: 10px; flex-wrap: wrap; }
+    }
+    @media (max-width: 640px) {
+      .topbar { left: 12px; right: 12px; }
+      .brand-name { font-size: 17px; }
+      .btn-top { padding: 0 10px; font-size: 12px; }
+      .hero-sub { display: none; }
+      #tour-banner { bottom: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="loader">
+    <div class="spinner"></div>
+    <div id="loader-txt">Carregando Voltix X13 3D...</div>
+  </div>
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon">X</div>
+      <div class="brand-name">Voltix</div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-autotour" class="btn-top" title="Reproduzir demonstração automática">▶ Auto-Tour</button>
+      <button id="btn-sfx" class="btn-top active" title="Ativar/desativar efeitos sonoros mecânicos">🔊 Som</button>
+      <div class="live-pill"><span class="dot-live"></span> Live 3D Interativo</div>
+    </div>
+  </div>
+
+  <div class="hero-header">
+    <div class="hero-kicker">Voltix <span>X13</span></div>
+    <h1 class="hero-title">A moto elétrica, desmontada</h1>
+    <div class="hero-rule"></div>
+    <div class="hero-sub">Voltix Mobilidade Elétrica — Clique diretamente em qualquer peça na moto para desmontar</div>
+    <div class="stage-pills" id="stage-pills"></div>
+  </div>
+
+  <div class="left-nav" id="left-nav"></div>
+
+  <div class="telemetry">
+    <div class="t-card color-card">
+      <div class="t-label">COR DA CARENAGEM</div>
+      <div class="color-name" id="color-name">Branco Pérola</div>
+      <div class="color-swatches" id="color-swatches" role="radiogroup" aria-label="Cor da carenagem">
+        <button class="color-swatch swatch-branco active" data-color="branco" title="Branco Pérola" aria-label="Branco Pérola"></button>
+        <button class="color-swatch swatch-vermelho" data-color="vermelho" title="Vermelho Vinho" aria-label="Vermelho Vinho"></button>
+        <button class="color-swatch swatch-azul" data-color="azul" title="Azul Furta-cor" aria-label="Azul Furta-cor"></button>
+        <button class="color-swatch swatch-preto" data-color="preto" title="Preto Stealth" aria-label="Preto Stealth"></button>
+        <button class="color-swatch swatch-cinza" data-color="cinza" title="Cinza Grafite" aria-label="Cinza Grafite"></button>
+      </div>
+    </div>
+    <div class="t-card">
+      <div class="t-label">VELOCIDADE</div>
+      <div class="t-val"><span id="val-speed">0</span> <small>km/h</small></div>
+      <div class="t-bar"><div class="t-bar-fill" id="bar-speed" style="width: 0%"></div></div>
+    </div>
+    <div class="t-card">
+      <div class="t-label">POTÊNCIA (1000W)</div>
+      <div class="t-val"><span id="val-power">18</span> <small>%</small></div>
+      <div class="t-bar"><div class="t-bar-fill" id="bar-power" style="width: 18%"></div></div>
+    </div>
+    <div class="t-card">
+      <div class="t-label">CÉLULAS LÍTIO 60V</div>
+      <div class="cells-row">
+        <div class="cell-pip"></div><div class="cell-pip"></div><div class="cell-pip"></div>
+        <div class="cell-pip"></div><div class="cell-pip"></div><div class="cell-pip"></div>
+      </div>
+    </div>
+    <div class="t-card">
+      <div class="t-label">DESMONTAGEM</div>
+      <div class="t-val"><span id="val-apart">0</span> <small>%</small></div>
+      <div class="t-bar"><div class="t-bar-fill" id="bar-apart" style="width: 0%"></div></div>
+    </div>
+  </div>
+
+  <svg id="callout-svg">
+    <defs>
+      <filter id="callout-shadow" x="-15%" y="-25%" width="130%" height="160%">
+        <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.12" />
+      </filter>
+    </defs>
+    <g id="callout-layer"></g>
+  </svg>
+  <div id="part-tooltip">
+    <span id="tt-name">Banco Marrom</span>
+    <span class="tt-action" id="tt-state">Clique para abrir</span>
+  </div>
+
+  <div id="canvas-wrap"></div>
+
+  <div id="tour-banner" aria-live="polite">
+    <div class="tour-progress-track"><div id="tour-progress-bar"></div></div>
+    <div class="tour-banner-inner">
+      <div class="tour-text">
+        <div class="tour-meta">
+          <span id="tour-step">AUTO-TOUR · 1 / 6</span>
+          <span id="tour-title">Visão geral</span>
+        </div>
+        <div id="tour-desc">Design elétrico urbano com pneus largos, freios a disco e limite de 32 km/h.</div>
+      </div>
+      <div class="tour-controls">
+        <button id="tour-prev" class="tour-btn" title="Etapa anterior">◀</button>
+        <button id="tour-next" class="tour-btn" title="Próxima etapa">▶</button>
+        <button id="tour-stop" class="tour-btn stop" title="Sair do Auto-Tour">⏹ Parar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-dock">
+    <div class="dock-top">
+      <div class="hint-badge">
+        <kbd>Clique na Peça</kbd> Abre / Fecha individualmente · <kbd>Arrastar</kbd> Girar 360° · <kbd>Scroll</kbd> Zoom
+      </div>
+      <div class="sliders-group">
+        <label class="slider-item">
+          Explodir Tudo
+          <input type="range" id="slider-explode" min="0" max="100" value="0" />
+          <span class="slider-val" id="lbl-explode">0%</span>
+        </label>
+        <label class="slider-item">
+          Acelerador
+          <input type="range" id="slider-speed" min="0" max="32" value="0" />
+          <span class="slider-val" id="lbl-speed">0 km/h</span>
+        </label>
+      </div>
+    </div>
+    <div class="parts-strip" id="parts-strip"></div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
