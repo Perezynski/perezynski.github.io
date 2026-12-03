@@ -40,6 +40,7 @@
     }
     #canvas-wrap:active { cursor: grabbing; }
     #canvas-wrap.hovering-part { cursor: pointer; }
+    #canvas-wrap canvas { display: block; width: 100%; height: 100%; }
 
     /* Top Bar & Title Block */
     .topbar {
@@ -333,16 +334,38 @@
       .hero-header { top: 54px; }
     }
     @media (max-width: 980px) {
-      .left-nav, .telemetry, .hint-badge { display: none; }
-      .bottom-dock { padding: 8px 10px; bottom: 8px; gap: 7px; }
+      html { overflow: auto; }
+      body {
+        display: grid; grid-template: auto auto minmax(240px, 1fr) auto / minmax(0, 1fr);
+        height: auto; min-height: 100vh; min-height: 100dvh; overflow: visible;
+        gap: 8px; padding: 8px 12px max(8px, env(safe-area-inset-bottom));
+      }
+      .left-nav, .telemetry, .hint-badge, #part-tooltip { display: none; }
+      .topbar, .hero-header, #canvas-wrap, .bottom-dock, #tour-banner {
+        position: relative; inset: auto; width: 100%; transform: none;
+      }
+      .topbar { grid-row: 1; }
+      .hero-header { grid-row: 2; }
+      .hero-rule, .hero-sub { display: none; }
+      .stage-pills, .parts-strip {
+        display: flex; flex-wrap: nowrap; overflow-x: auto; padding: 2px;
+      }
+      .stage-pills { justify-content: start; }
+      .stage-pill, .part-chip, .btn-reset { flex-shrink: 0; min-height: 36px; }
+      #canvas-wrap { grid-row: 3; min-height: 0; }
+      #canvas-wrap canvas { position: absolute; inset: 0; }
+      .bottom-dock, #tour-banner { grid-row: 4; }
+      .bottom-dock { padding: 8px 10px; gap: 7px; }
+      .sliders-group { width: 100%; display: grid; gap: 2px; }
+      .slider-item { display: grid; grid-template-columns: 78px minmax(0, 1fr) 50px; min-height: 26px; }
+      .slider-item input[type="range"] { width: 100%; }
+      #tour-banner, body.autotour-active .bottom-dock { display: none; }
+      body.autotour-active #tour-banner { display: block; transform: none; }
       .tour-banner-inner { padding: 10px 12px; gap: 10px; flex-wrap: wrap; }
     }
     @media (max-width: 640px) {
-      .topbar { left: 12px; right: 12px; }
       .brand-name { font-size: 17px; }
       .btn-top { padding: 0 10px; font-size: 12px; }
-      .hero-sub { display: none; }
-      #tour-banner { bottom: 10px; }
     }
   </style>
 </head>
