@@ -175,7 +175,6 @@ function syncUI() {
 const wrap = document.getElementById('canvas-wrap');
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.AgXToneMapping;
 renderer.toneMappingExposure = 1.08;
 renderer.shadowMap.enabled = true;
@@ -190,8 +189,19 @@ scene.environmentIntensity = 0.26;
 const hemiLight = new THREE.HemisphereLight(0xffffff, 0xeef4f0, 1.35);
 scene.add(hemiLight);
 
-const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.08, 40);
+const camera = new THREE.PerspectiveCamera(40, 1, 0.08, 40);
 camera.position.set(2.75, 1.48, -2.85);
+
+function resizeViewport() {
+  const { clientWidth: width, clientHeight: height } = wrap;
+  if (!width || !height) return;
+  camera.aspect = width / height;
+  camera.zoom = Math.min(1, camera.aspect);
+  camera.updateProjectionMatrix();
+  renderer.setSize(width, height, false);
+}
+resizeViewport();
+new ResizeObserver(resizeViewport).observe(wrap);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
@@ -667,8 +677,9 @@ let downXY = null;
 
 function pickPart(clientX, clientY) {
   if (!bikeRoot) return null;
-  pointer.x = (clientX / window.innerWidth) * 2 - 1;
-  pointer.y = -(clientY / window.innerHeight) * 2 + 1;
+  const bounds = renderer.domElement.getBoundingClientRect();
+  pointer.x = ((clientX - bounds.left) / bounds.width) * 2 - 1;
+  pointer.y = -((clientY - bounds.top) / bounds.height) * 2 + 1;
   raycaster.setFromCamera(pointer, camera);
   const hits = raycaster.intersectObjects(bikeRoot.children, true);
   for (const h of hits) {
@@ -836,7 +847,7 @@ function solveColumnY(items, safeTop, safeBottom, cardH, minGap) {
 }
 
 function renderCallouts() {
-  if (!bikeRoot || window.innerWidth < 960) {
+  if (!bikeRoot || window.innerWidth <= 980) {
     calloutLayer.innerHTML = '';
     return;
   }
@@ -1079,9 +1090,3 @@ function animate() {
   renderer.render(scene, camera);
 }
 animate();
-
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-});
