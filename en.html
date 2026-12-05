@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rafael — Video, social media and automation</title>
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F9F5EE;--surf:#EFEAE1;--line:#DDD6CB;--ink:#13110F;--ink2:#45403A;--muted:#665F57;--acc:#9E440C}
+body{margin:0;background:var(--bg);color:var(--ink)}
+a{color:var(--ink)}a:hover{color:var(--acc)}
+h1,h2,h3,h4{text-wrap:balance;font-family:'Bricolage Grotesque',sans-serif;font-weight:500}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.wd{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em}.wd>span{display:inline-block;animation:wd .65s cubic-bezier(.22,1,.36,1) both}
+@keyframes wd{from{translate:0 100%;opacity:0}to{translate:0 0;opacity:1}}
+@keyframes up{from{opacity:0;translate:0 24px}to{opacity:1;translate:0 0}}
+@supports (animation-timeline: view()){.rv{animation:up linear both;animation-timeline:view();animation-range:entry 0% entry 35%}}
+.card{transition:transform .2s ease-out,box-shadow .2s ease-out}.card:hover{transform:translateY(-4px);box-shadow:0 16px 28px -20px rgba(19,17,15,.3)}
+.btn{transition:transform .15s ease-out,background-color .15s ease-out,color .15s ease-out}.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.97);transition-duration:.08s}
+.prog{position:fixed;top:0;left:0;right:0;height:3px;background:var(--acc);transform-origin:0 50%;transform:scaleX(0);z-index:10}@supports (animation-timeline: scroll()){.prog{animation:pg linear both;animation-timeline:scroll(root)}}@keyframes pg{to{transform:scaleX(1)}}
+.prow:nth-child(even){flex-direction:row-reverse}
+.gb{display:flex;gap:10px;height:290px}
+.gb-i{all:unset;box-sizing:border-box;cursor:pointer;position:relative;flex:1 1 0;min-width:58px;background:var(--surf);border:1px solid var(--line);border-radius:8px;overflow:hidden;transition:flex-grow .55s cubic-bezier(.22,1,.36,1),background-color .3s ease}
+.gb-i:hover{background:#E7E0D4}
+.gb-i.on{flex-grow:5;background:#FFFFFF;box-shadow:0 18px 34px -26px rgba(19,17,15,.35)}
+.gb-n{position:absolute;top:16px;left:20px;font-size:13px;font-weight:500;color:var(--acc)}
+.gb-t{position:absolute;left:18px;bottom:20px;writing-mode:vertical-rl;transform:rotate(180deg);font-family:'Bricolage Grotesque',sans-serif;font-weight:500;font-size:16px;white-space:nowrap;color:var(--ink2);transition:opacity .25s ease}
+.gb-i.on .gb-t{opacity:0}
+.gb-c{position:absolute;left:24px;right:24px;bottom:24px;min-width:260px;display:flex;flex-direction:column;gap:8px;opacity:0;transform:translateY(10px);transition:opacity .25s ease,transform .35s ease}
+.gb-i.on .gb-c{opacity:1;transform:none;transition-delay:.18s}
+.gb-h{font-family:'Bricolage Grotesque',sans-serif;font-weight:500;font-size:20px;line-height:1.2;letter-spacing:-0.01em;color:var(--ink)}
+.gb-p{font-size:15px;color:var(--ink2);max-width:44ch}
+.gb-e{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.gb-num{font-family:'Bricolage Grotesque',sans-serif;font-weight:500;font-size:16px;color:var(--acc)}
+.gb-bar{position:absolute;left:0;right:0;top:0;height:3px}
+.gb-i.on .gb-bar>span{display:block;height:100%;background:var(--acc);transform-origin:0 50%;animation:gbp 5s linear both}
+.gb.pausa .gb-bar>span{animation-play-state:paused}
+@keyframes gbp{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.rail{position:fixed;left:22px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:12px;z-index:9}
+@media (min-width:1360px){.rail{display:flex}}
+.rail a{display:flex;align-items:center;gap:10px;text-decoration:none;color:#8D867D;font-size:13px;line-height:1}
+.rail a i{display:block;width:12px;height:1.5px;background:currentColor;transition:width .3s ease,background-color .25s}
+.rail a span{opacity:0;transform:translateX(-6px);transition:opacity .2s ease,transform .2s ease;background:var(--bg);padding:2px 4px}
+.rail:hover a span{opacity:1;transform:none}
+.rail a.on{color:var(--acc)}.rail a.on i{width:28px}
+.rail a:hover{color:var(--ink)}
+.vd{display:block;background:var(--surf)}
+.vw{transition:transform .25s ease-out,box-shadow .25s ease-out}
+.vc:hover .vw{transform:translateY(-4px);box-shadow:0 20px 32px -22px rgba(19,17,15,.4)}
+.vc:nth-child(even){margin-top:32px}
+.pg>*:not(canvas){position:relative;z-index:1}
+.mini{left:-64px}
+@media (max-width:720px){.mini{left:-8px}}
+@media (max-width:720px){
+  .vc:nth-child(even){margin-top:0}
+  .gb{flex-direction:column;height:auto}
+  .gb-i{flex:none;height:54px}
+  .gb-i.on{height:auto}
+  .gb-t{writing-mode:horizontal-tb;transform:none;top:16px;bottom:auto;left:52px}
+  .gb-c{position:static;min-width:0;padding:48px 20px 20px;display:none}
+  .gb-i.on .gb-c{display:flex}
+}
+.met{border-top:1px solid var(--line);transition:border-color .3s ease}.met .metn{font-size:clamp(32px,4vw,44px);transition:font-size .35s cubic-bezier(.34,1.56,.64,1)}.met .metl{color:var(--muted);transition:color .3s ease}
+.met.on{border-top:3px solid var(--acc);padding-top:12px!important}.met.on .metn{font-size:clamp(44px,5.5vw,64px)}.met.on .metl{color:var(--ink);font-weight:500}
+@media (prefers-reduced-motion: reduce){*,*>span{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="prog" aria-hidden="true"></div>
+<nav class="rail" aria-label="Page index">
+<a href="#sobre" class="on"><i></i><span>Home</span></a>
+<a href="#outros"><i></i><span>Projects</span></a>
+<a href="#canais"><i></i><span>Channels</span></a>
+<a href="#trajetoria"><i></i><span>Background</span></a>
+<a href="#servicos"><i></i><span>Services</span></a>
+<a href="#contato"><i></i><span>Contact</span></a>
+</nav>
+<div class="pg" style="background: var(--bg); color: var(--ink); font-family: Inter, system-ui, sans-serif; font-size: 16px; line-height: 1.6; position: relative">
+<canvas id="campo" aria-hidden="true" style="position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 0"></canvas>
+
+<header style="max-width: 1200px; margin: 0 auto; padding: 24px; display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between">
+<a href="#sobre" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 500; font-size: 20px; text-decoration: none">Rafael</a>
+<nav aria-label="Sections" style="display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 15px">
+<a href="#outros" style="text-decoration: none">Projects</a>
+<a href="#canais" style="text-decoration: none">Channels</a>
+<a href="#trajetoria" style="text-decoration: none">Background</a>
+<a href="#servicos" style="text-decoration: none">Services</a>
+<a href="#contato" style="text-decoration: none; color: var(--acc); font-weight: 500">Contact</a>
+<a href="index.html" aria-label="Ver em português" style="text-decoration: none; border: 1px solid currentColor; border-radius: 4px; padding: 0 8px; font-weight: 500">PT</a>
+</nav>
+</header>
+
+<section id="sobre" aria-labelledby="t-sobre" style="max-width: 1200px; margin: 0 auto; padding: 48px 24px 88px">
+<div style="display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+<div style="flex: 999 1 540px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<p style="margin: 0; font-size: 13px; color: var(--muted)">Rio de Janeiro · Video, social media and automation</p>
+<h1 id="t-sobre" style="margin: 0; font-size: clamp(40px, 5.5vw, 60px); line-height: 1.05; letter-spacing: -0.035em; max-width: 15ch"><span class="wd"><span style="animation-delay: 100ms">Video</span></span> <span class="wd"><span style="animation-delay: 150ms">content</span></span> <span class="wd"><span style="animation-delay: 200ms">and</span></span> <span class="wd"><span style="animation-delay: 250ms">marketing</span></span> <span class="wd"><span style="animation-delay: 300ms">automation.</span></span> <span class="wd"><span style="animation-delay: 350ms"></span></span> <span class="wd"><span style="animation-delay: 400ms"></span></span></h1>
+<p style="margin: 0; font-size: 16px; max-width: 56ch; color: var(--ink2)">I've been producing social media video since 2021 and I build AI automations for marketing. In 2026, I was in charge of digital content at Bashi Motors, an electric motorcycle maker from Rio with eight stores.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; padding-top: 4px">
+<a href="#bashi" class="btn" style="display: inline-flex; align-items: center; min-height: 46px; padding: 0 22px; background: var(--acc); color: var(--bg); text-decoration: none; font-size: 15px; font-weight: 500; border-radius: 4px">See my work</a>
+<a href="#contato" class="btn" style="display: inline-flex; align-items: center; min-height: 46px; padding: 0 22px; border: 1px solid var(--ink); text-decoration: none; font-size: 15px; font-weight: 500; border-radius: 4px">Contact</a>
+</div>
+</div>
+<div style="flex: 1 1 280px; min-width: 0; position: relative; max-width: 340px; margin: 0 auto">
+<div style="aspect-ratio: 9 / 16; max-height: 520px; border-radius: 18px; overflow: hidden; background: var(--ink); box-shadow: 0 32px 60px -36px rgba(19,17,15,.55); border: 5px solid var(--ink)">
+<video class="vd" muted loop playsinline autoplay preload="metadata" poster="videos/video-xbuddy-no-pier.jpg" src="videos/video-xbuddy-no-pier.mp4" aria-label="Product showcase Reel shot on a phone" style="width:100%;height:100%;object-fit:cover;display:block"></video>
+</div>
+<div class="mini" style="position: absolute; bottom: -28px; width: 66%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: var(--ink); border: 4px solid #FFFFFF; box-shadow: 0 18px 36px -16px rgba(19,17,15,.5)">
+<video class="vd" muted loop playsinline autoplay preload="metadata" src="imagens/gravacao-bashi.mp4" aria-label="Behind the scenes: me shooting a video at the store" style="width:100%;height:100%;object-fit:cover;display:block"></video>
+</div>
+</div>
+</div>
+</section>
+
+<section id="bashi" aria-labelledby="t-bashi" style="color: var(--ink); border-top: 1px solid var(--line)">
+<div style="max-width: 1200px; margin: 0 auto; padding: 96px 24px; display: flex; flex-direction: column; gap: 56px">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<p style="margin: 0; font-size: 13px; color: var(--muted)">Bashi Motors · Mar to Nov 2026</p>
+<h2 id="t-bashi" class="rv" style="margin: 0; font-size: clamp(32px, 4vw, 44px); line-height: 1.08; letter-spacing: -0.025em; max-width: 22ch">Social media for an electric motorcycle maker</h2>
+<p style="margin: 0; max-width: 62ch; color: var(--ink2)">From March to November 2026, I was in charge of the brand's content: main profile, follow-up of the eight stores, Reels shot on a phone, retail campaigns, events, manuals and website. I also briefed the paid ad creatives, looking at first-seconds retention and cost per lead.</p>
+</div>
+
+<div id="metricas" style="display: flex; flex-wrap: wrap; gap: 28px 48px">
+<div class="met on" style="flex: 1 1 200px; padding-top: 14px"><div id="m4" class="metn" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 500; line-height: 1.08; letter-spacing: -0.025em; color: var(--acc); font-variant-numeric: tabular-nums">31,180</div><div class="metl" style="font-size: 15px">new followers from Mar 23 to Nov 29, 2026, 93% more than in the previous 252 days (Meta Business Suite)</div></div>
+<div class="met" style="flex: 1 1 200px; padding-top: 14px"><div id="m1" class="metn" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 500; line-height: 1.08; letter-spacing: -0.025em; color: var(--acc); font-variant-numeric: tabular-nums">84,748</div><div class="metl" style="font-size: 15px">followers on Nov 29, 2026 (about 55K in March)</div></div>
+<div class="met" style="flex: 1 1 200px; padding-top: 14px"><div id="m2" class="metn" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 500; line-height: 1.08; letter-spacing: -0.025em; color: var(--acc); font-variant-numeric: tabular-nums">6,038,417</div><div class="metl" style="font-size: 15px">views in 90 days (Aug 31 to Nov 28, 2026)</div></div>
+<div class="met" style="flex: 1 1 200px; padding-top: 14px"><div id="m3" class="metn" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 500; line-height: 1.08; letter-spacing: -0.025em; color: var(--acc); font-variant-numeric: tabular-nums">9,900</div><div class="metl" style="font-size: 15px">link taps and 58K profile visits in 90 days</div></div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h3 style="margin: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.01em">Video work</h3>
+<p style="margin: 0; max-width: 58ch; font-size: 15px; color: var(--muted)">A selection of pieces made for Bashi Motors' social media.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px; align-items: start">
+<figure class="rv" style="margin: 0; display: flex; flex-direction: column; gap: 12px">
+<div class="vw" style="aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: var(--ink); border: 1px solid var(--line)">
+<video class="vd" muted loop playsinline controls preload="metadata" poster="imagens/fabrica-final-poster.jpg" src="imagens/fabrica-final.mp4" style="width:100%;height:100%;object-fit:cover;display:block"></video>
+</div>
+<figcaption style="display: flex; flex-direction: column; gap: 4px">
+<strong style="font-weight: 500; font-size: 16px; color: var(--ink)">Behind the scenes at the factory</strong>
+<span style="font-size: 15px; color: var(--ink2)">15-second TV commercial showing the assembly line in Rio. I supported Agência Innovus on the production.</span>
+</figcaption>
+</figure>
+<figure class="rv" style="margin: 0; display: flex; flex-direction: column; gap: 12px">
+<div class="vw" style="aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: var(--ink); border: 1px solid var(--line)">
+<video class="vd" muted loop playsinline controls preload="metadata" poster="imagens/xbuddy-final-poster.jpg" src="imagens/xbuddy-final.mp4" style="width:100%;height:100%;object-fit:cover;display:block"></video>
+</div>
+<figcaption style="display: flex; flex-direction: column; gap: 4px">
+<strong style="font-weight: 500; font-size: 16px; color: var(--ink)">XBuddy Plus campaign</strong>
+<span style="font-size: 15px; color: var(--ink2)">15-second TV commercial with the most popular model in the lineup. I supported Agência Innovus on the production.</span>
+</figcaption>
+</figure>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px; padding-top: 16px">
+<p style="margin: 0; font-size: 15px; color: var(--muted)">Reels shot on a phone. Click a video to turn the sound on.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; align-items: start">
+<figure class="rv vc" style="margin: 0; display: flex; flex-direction: column; gap: 10px"><div class="vw" style="aspect-ratio: 9 / 16; border-radius: 10px; overflow: hidden; background: var(--ink); position: relative"><video class="vd reel" muted loop playsinline preload="metadata" poster="videos/video-xbuddy-no-pier.jpg" src="videos/video-xbuddy-no-pier.mp4" style="width:100%;height:100%;object-fit:cover;display:block;cursor:pointer" aria-label="Product showcase · XBuddy Plus. Click to turn the sound on"></video></div><figcaption style="font-size: 14px; color: var(--ink2)">Product showcase · XBuddy Plus</figcaption></figure>
+<figure class="rv vc" style="margin: 0; display: flex; flex-direction: column; gap: 10px"><div class="vw" style="aspect-ratio: 9 / 16; border-radius: 10px; overflow: hidden; background: var(--ink); position: relative"><video class="vd reel" muted loop playsinline preload="metadata" poster="videos/video-cachorro-na-cesta.jpg" src="videos/video-cachorro-na-cesta.mp4" style="width:100%;height:100%;object-fit:cover;display:block;cursor:pointer" aria-label="Everyday use · Lifestyle content. Click to turn the sound on"></video></div><figcaption style="font-size: 14px; color: var(--ink2)">Everyday use · Lifestyle content</figcaption></figure>
+<figure class="rv vc" style="margin: 0; display: flex; flex-direction: column; gap: 10px"><div class="vw" style="aspect-ratio: 9 / 16; border-radius: 10px; overflow: hidden; background: var(--ink); position: relative"><video class="vd reel" muted loop playsinline preload="metadata" poster="videos/video-loja-capacetes.jpg" src="videos/video-loja-capacetes.mp4" style="width:100%;height:100%;object-fit:cover;display:block;cursor:pointer" aria-label="In-store experience · Point of sale. Click to turn the sound on"></video></div><figcaption style="font-size: 14px; color: var(--ink2)">In-store experience · Point of sale</figcaption></figure>
+<figure class="rv vc" style="margin: 0; display: flex; flex-direction: column; gap: 10px"><div class="vw" style="aspect-ratio: 9 / 16; border-radius: 10px; overflow: hidden; background: var(--ink); position: relative"><video class="vd reel" muted loop playsinline preload="metadata" poster="videos/video-piloto-na-orla.jpg" src="videos/video-piloto-na-orla.mp4" style="width:100%;height:100%;object-fit:cover;display:block;cursor:pointer" aria-label="Brand positioning · Outdoor content. Click to turn the sound on"></video></div><figcaption style="font-size: 14px; color: var(--ink2)">Brand positioning · Outdoor content</figcaption></figure>
+</div>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: start">
+<figure class="rv" style="flex: 1 1 280px; max-width: 340px; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 10px">
+<div style="position: relative">
+<video class="vd reel" muted loop playsinline preload="metadata" poster="imagens/viral-desbloqueio-tiktok.png" src="videos/video-desbloqueio-bashi.mp4" aria-label="Bashi Motors video about unlocking the motor, with 1.5M views. Tap to turn the sound on." style="width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); display: block; cursor: pointer"></video>
+<span aria-hidden="true" style="position: absolute; left: 10px; bottom: 10px; padding: 4px 8px; border-radius: 4px; background: #000d; color: #fff; font-size: 14px; font-weight: 700; pointer-events: none">1.5M</span>
+</div>
+<figcaption style="font-size: 13px; color: var(--muted)">Shot at the brand's workshop · TikTok, Mar 2026.</figcaption>
+</figure>
+<div class="rv" style="flex: 1.4 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<h3 style="margin: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.01em">1.5M on TikTok · 36.5K+ likes on Instagram</h3>
+<p style="margin: 0; font-size: 16px; color: var(--ink2); max-width: 52ch">Unlocking the motor was one of the audience's most frequent questions. The bet was to drop the ad look and record a direct, unpolished answer, leaving room for discussion in the comments.</p>
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 8px">
+<img src="imagens/viral-desbloqueio-instagram.png" alt="The same video on Bashi Motors' Instagram, with 36.5K likes and the debate in the comments" style="width: 100%; max-width: 560px; height: auto; border-radius: 6px; border: 1px solid var(--line); display: block">
+<figcaption style="font-size: 13px; color: var(--muted)">Response on Instagram · Mar 2026.</figcaption>
+</figure>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 24px">
+<h3 style="margin: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.01em">Brand posts</h3>
+<div style="display: flex; flex-wrap: wrap; gap: 32px">
+<figure class="rv" style="flex: 1 1 320px; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 10px">
+<img src="imagens/post-troque-o-posto-pela-tomada.png" alt="Post &quot;Swap the gas station for the wall socket&quot;, about the XBuddy Plus and charging at home" style="width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line); display: block">
+<figcaption style="font-size: 13px; color: var(--muted)">Home charging as the case against the gas station · Nov 17, 2026</figcaption>
+</figure>
+<figure class="rv" style="flex: 1 1 320px; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 10px">
+<img src="imagens/post-8-paginas-das-lojas.png" alt="Post introducing the eight store pages, each with its handle" style="width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line); display: block">
+<figcaption style="font-size: 13px; color: var(--muted)">Launch of the regional profiles for the eight stores · Oct 28, 2026</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+
+<section id="outros" aria-labelledby="t-proj" style="max-width: 1200px; margin: 0 auto; padding: 96px 24px; display: flex; flex-direction: column; gap: 48px; border-top: 1px solid var(--line)">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h2 id="t-proj" class="rv" style="margin: 0; font-size: clamp(32px, 4vw, 44px); line-height: 1.08; letter-spacing: -0.025em">Other projects</h2>
+<p style="margin: 0; max-width: 56ch; color: var(--muted)">Tools, games and automations built to solve real problems.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 64px">
+
+<article class="rv prow" style="display: flex; flex-wrap: wrap; gap: 32px 56px; align-items: center">
+<div style="flex: 1.3 1 420px; min-width: 0; border-radius: 8px; overflow: hidden; background: #F3F6FB; border: 1px solid var(--line); position: relative; aspect-ratio: 16 / 9">
+<video class="vd" muted loop playsinline autoplay preload="metadata" poster="imagens/x13-explode.jpg" src="imagens/x13-explode.mp4" aria-label="Voltix X13 coming apart and back together" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; background: #F3F6FB"></video>
+<button type="button" id="x13-abrir" class="btn" style="position: absolute; right: 14px; bottom: 14px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 0; background: var(--ink); color: var(--bg); font: 500 15px Inter, system-ui, sans-serif; border-radius: 4px; cursor: pointer; box-shadow: 0 10px 24px -12px rgba(19,17,15,.6)">Explore in 3D</button>
+</div>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; font-size: 13px; color: var(--muted); font-weight: 500">01 · Interactive content · 3D</p>
+<h3 style="margin: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.01em">Electric motorcycle taken apart in 3D</h3>
+<dl style="margin: 0; display: flex; flex-direction: column; gap: 10px; font-size: 15px">
+<div><dt style="font-weight: 500; display: inline">Problem. </dt><dd style="margin: 0; display: inline; color: var(--ink2)">Photos and video show the motorcycle from the outside, but don't explain how it works or how the parts fit together.</dd></div>
+<div><dt style="font-weight: 500; display: inline">How I did it. </dt><dd style="margin: 0; display: inline; color: var(--ink2)">I modeled the Voltix X13, a 32 km/h (20 mph) concept motorcycle, and built a browser page where it rotates, changes color and comes apart piece by piece, with an automatic tour of the parts.</dd></div>
+<div style="border-left: 2px solid var(--acc); padding-left: 12px"><dt style="font-weight: 500; display: inline">Result. </dt><dd style="margin: 0; display: inline; color: var(--ink)">An interactive product presentation that customers explore on their own, without visiting a store.</dd></div>
+</dl>
+</div>
+</article>
+
+<article class="rv prow" style="display: flex; flex-wrap: wrap; gap: 32px 56px; align-items: center">
+<div style="flex: 1.3 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+<div style="border-radius: 8px; overflow: hidden; background: var(--surf); border: 1px solid var(--line)">
+<img src="imagens/bashi-run-gameplay.jpg" alt="Bashi Run gameplay on a bike lane with savings panel and timer" style="width: 100%; aspect-ratio: 967 / 481; object-fit: cover; display: block">
+</div>
+<div style="border-radius: 8px; overflow: hidden; background: var(--surf); border: 1px solid var(--line)">
+<img src="imagens/bashi-run-modelos.jpg" alt="Bashi Run model selection screen with eight of the brand's motorcycles" style="width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block">
+</div>
+</div>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; font-size: 13px; color: var(--muted); font-weight: 500">02 · Browser game · Case study</p>
+<h3 style="margin: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.01em">Bashi Run, a game featuring the brand's motorcycles</h3>
+<dl style="margin: 0; display: flex; flex-direction: column; gap: 10px; font-size: 15px">
+<div><dt style="font-weight: 500; display: inline">Problem. </dt><dd style="margin: 0; display: inline; color: var(--ink2)">Show the look of each of the brand's motorcycles in a way that wasn't just another ad.</dd></div>
+<div><dt style="font-weight: 500; display: inline">How I did it. </dt><dd style="margin: 0; display: inline; color: var(--ink2)">I made a pixel art game set on a Rio bike lane, with the real models easy to recognize.</dd></div>
+<div style="border-left: 2px solid var(--acc); padding-left: 12px"><dt style="font-weight: 500; display: inline">Result. </dt><dd style="margin: 0; display: inline; color: var(--ink)">Playable prototype presented as a case study, with all eight models and a prompt to see the motorcycle in store at the end of each run. It was never published.</dd></div>
+</dl>
+</div>
+</article>
+
+<article class="rv prow" style="display: flex; flex-wrap: wrap; gap: 32px 56px; align-items: center">
+<div style="flex: 1.3 1 420px; min-width: 0; border-radius: 8px; overflow: hidden; background: var(--surf); border: 1px solid var(--line)">
+<img src="imagens/monitor-stories.png" alt="Stories monitor at 10:42: 6 of 8 stores had posted, a timeline of each store's first story and a reminder button for the two late ones" style="width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block">
+</div>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; font-size: 13px; color: var(--muted); font-weight: 500">03 · Tool · Bashi Motors</p>
+<h3 style="margin: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.01em">Stories monitor for the eight stores</h3>
+<dl style="margin: 0; display: flex; flex-direction: column; gap: 10px; font-size: 15px">
+<div><dt style="font-weight: 500; display: inline">Problem. </dt><dd style="margin: 0; display: inline; color: var(--ink2)">Each store had to post a story by 11 a.m. To check, I had to open the eight profiles one by one.</dd></div>
+<div><dt style="font-weight: 500; display: inline">How I did it. </dt><dd style="margin: 0; display: inline; color: var(--ink2)">I built a dashboard connected to Meta's official tool, with no risk of getting the accounts blocked.</dd></div>
+<div style="border-left: 2px solid var(--acc); padding-left: 12px"><dt style="font-weight: 500; display: inline">Result. </dt><dd style="margin: 0; display: inline; color: var(--ink)">The summary showed the time of each store's first story. In seconds, I could see who needed a reminder.</dd></div>
+</dl>
+</div>
+</article>
+
+<article class="rv prow" style="display: flex; flex-wrap: wrap; gap: 32px 56px; align-items: center">
+<div style="flex: 1.3 1 420px; min-width: 0; border-radius: 8px; overflow: hidden; background: var(--surf); border: 1px solid var(--line); aspect-ratio: 16 / 10">
+<video class="vd" muted loop playsinline autoplay preload="metadata" poster="imagens/edicao-antes-depois.jpg" src="imagens/edicao-antes-depois.mp4" aria-label="Before and after: eight raw phone clips from a trip to Ecuador turned into an 18 s vertical edit with color treatment and title" style="width: 100%; height: 100%; object-fit: cover; display: block"></video>
+</div>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; font-size: 13px; color: var(--muted); font-weight: 500">04 · Video automation · Personal project</p>
+<h3 style="margin: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.01em">AI-automated video editing</h3>
+<dl style="margin: 0; display: flex; flex-direction: column; gap: 10px; font-size: 15px">
+<div><dt style="font-weight: 500; display: inline">Problem. </dt><dd style="margin: 0; display: inline; color: var(--ink2)">Editing large batches of raw clips for travel and music channels took hours of cutting, captioning and color work.</dd></div>
+<div><dt style="font-weight: 500; display: inline">How I did it. </dt><dd style="margin: 0; display: inline; color: var(--ink2)">I built a workflow that takes a folder of raw clips and delivers a rough cut, synced captions and color treatment ready for review.</dd></div>
+<div style="border-left: 2px solid var(--acc); padding-left: 12px"><dt style="font-weight: 500; display: inline">Result. </dt><dd style="margin: 0; display: inline; color: var(--ink)">Less time on the repetitive part of editing and more focus on the final rhythm of the video.</dd></div>
+</dl>
+</div>
+</article>
+
+<article class="rv prow" style="display: flex; flex-wrap: wrap; gap: 32px 56px; align-items: center">
+<figure style="flex: 1.3 1 420px; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 10px">
+<img src="imagens/ligeirinhos-prototipo.jpg" alt="Ligeirinhos Support Point prototype: purple container with a Portuguese slogan, three indoor areas (rest, kitchenette and bathroom) and a 6 by 2.4 meter floor plan" style="width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); display: block">
+<figcaption style="font-size: 13px; color: var(--muted)">Visual prototype of the proposal. Not a built version.</figcaption>
+</figure>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; font-size: 13px; color: var(--muted); font-weight: 500">05 · Physical project · Ligeirinhos</p>
+<h3 style="margin: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.01em">Ligeirinhos Support Point</h3>
+<dl style="margin: 0; display: flex; flex-direction: column; gap: 10px; font-size: 15px">
+<div><dt style="font-weight: 500; display: inline">Problem. </dt><dd style="margin: 0; display: inline; color: var(--ink2)">Delivery riders had nowhere to rest or safely charge their electric motorcycles. The support point was the company owner's idea.</dd></div>
+<div><dt style="font-weight: 500; display: inline">How I did it. </dt><dd style="margin: 0; display: inline; color: var(--ink2)">I designed the interior layout of the 20-foot container, separating the riders' area from the electrical section, and put the presentation together.</dd></div>
+<div style="border-left: 2px solid var(--acc); padding-left: 12px"><dt style="font-weight: 500; display: inline">Result. </dt><dd style="margin: 0; display: inline; color: var(--ink)">Container design and sales proposal used by the owner in meetings with restaurants and sponsors.</dd></div>
+</dl>
+</div>
+</article>
+
+</div>
+
+</section>
+
+<section id="canais" aria-labelledby="t-canais" style="border-top: 1px solid var(--line)">
+<div style="max-width: 1200px; margin: 0 auto; padding: 96px 24px; display: flex; flex-direction: column; gap: 48px">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h2 id="t-canais" class="rv" style="margin: 0; font-size: clamp(32px, 4vw, 44px); line-height: 1.08; letter-spacing: -0.025em">My channels</h2>
+<p style="margin: 0; max-width: 56ch; color: var(--muted)">My own channels, where I test format, editing pace and retention.</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 32px">
+<article class="rv" style="background: #FFFFFF; border: 1px solid var(--line); border-radius: 8px; overflow: hidden">
+<div style="padding: 28px 32px; display: flex; flex-wrap: wrap; gap: 28px 36px; align-items: center">
+<div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; font-size: 13px; color: var(--muted)">TikTok · @perezynski</p>
+<h3 style="margin: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.01em">Gaming channel</h3>
+<p style="margin: 0; font-size: 16px; color: var(--ink2); max-width: 46ch">Coverage of releases and gaming news for Brazilian audiences, published the same day as the announcements. The most watched video hit 1.4 million six days after going up.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 16px 28px">
+<div><div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 500; font-size: 32px; line-height: 1; letter-spacing: -0.03em; color: var(--acc)">1.4M</div><div style="font-size: 14px; color: var(--ink2); margin-top: 4px">most watched video</div></div>
+<div><div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 500; font-size: 32px; line-height: 1; letter-spacing: -0.03em; color: var(--ink)">3.4M+</div><div style="font-size: 14px; color: var(--ink2); margin-top: 4px">across the 18 biggest videos</div></div>
+<div><div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 500; font-size: 32px; line-height: 1; letter-spacing: -0.03em; color: var(--ink)">17K</div><div style="font-size: 14px; color: var(--ink2); margin-top: 4px">followers</div></div>
+</div>
+<p style="margin: 0; font-size: 13px; color: var(--muted)">Source: TikTok Studio (Dec 1, 2026).</p>
+<div style="padding-top: 4px">
+<a href="https://www.tiktok.com/@perezynski" target="_blank" rel="noopener" class="btn" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border: 1px solid var(--ink); color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 500; border-radius: 4px">See the TikTok channel</a>
+</div>
+</div>
+<div style="flex: 1.35 1 380px; min-width: 0">
+<img src="imagens/tiktok-perfil.jpg" alt="@perezynski TikTok profile with 17.3K followers, 430.6K likes and three pinned videos, one with 1.4 million views" style="width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line); display: block; background: #000">
+</div>
+</div>
+
+<div style="background: #181614; color: var(--bg); padding: 28px 32px; display: flex; flex-wrap: wrap; gap: 28px; align-items: center">
+<div style="flex: 1.2 1 320px; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
+<img src="imagens/xbox-kit.jpg" alt="Official letter and kit sent by Xbox Brasil with a 1-year PC Game Pass code and a mouse" style="width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 6px; display: block">
+<img src="imagens/xbox-rafael.jpg" alt="Rafael holding the official PC Game Pass box" style="width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center top; border-radius: 6px; display: block">
+</div>
+<div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; font-size: 13px; color: #C7C0B6">Official recognition · Xbox Brasil</p>
+<h3 style="margin: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.01em; color: var(--bg)">PC Game Pass kit</h3>
+<p style="margin: 0; font-size: 15px; color: #E4DDD3; max-width: 44ch">The Xbox Brasil team followed the channel and sent the official PC Game Pass kit. The video reached 32.8K views and 5.2K likes.</p>
+<div style="padding-top: 4px">
+<a href="https://www.tiktok.com/@perezynski/video/7160760181360446726" target="_blank" rel="noopener" class="btn" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; background: var(--bg); color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 500; border-radius: 4px">Watch the video on TikTok</a>
+</div>
+</div>
+</div>
+</article>
+
+<article class="rv" style="background: #FFFFFF; border: 1px solid var(--line); border-radius: 8px; padding: 28px 32px; display: flex; flex-wrap: wrap; gap: 28px 36px; align-items: center">
+<div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; font-size: 13px; color: var(--muted)">Instagram and TikTok · in partnership</p>
+<h3 style="margin: 0; font-size: 20px; line-height: 1.25; letter-spacing: -0.01em">Viagem com Troco</h3>
+<p style="margin: 0; font-size: 16px; color: var(--ink2); max-width: 46ch">Our own channel about budget itineraries, miles and points. Produced in partnership, focused on real costs per destination and practical planning.</p>
+<div style="padding-top: 4px">
+<a href="https://www.instagram.com/viagemcomtroco/" target="_blank" rel="noopener" class="btn" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border: 1px solid var(--ink); color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 500; border-radius: 4px">See on Instagram</a>
+</div>
+</div>
+<div style="flex: 1.35 1 380px; min-width: 0">
+<img src="imagens/viagem-com-troco-feed.jpg" alt="Content grid of the @viagemcomtroco Instagram profile" style="width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line); display: block">
+</div>
+</article>
+</div>
+</div>
+</section>
+
+<section id="trajetoria" aria-labelledby="t-traj" style="max-width: 1200px; margin: 0 auto; padding: 96px 24px; display: flex; flex-wrap: wrap; gap: 48px; border-top: 1px solid var(--line)">
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<h2 id="t-traj" class="rv" style="margin: 0; font-size: clamp(32px, 4vw, 44px); line-height: 1.08; letter-spacing: -0.025em">Background</h2>
+<p style="margin: 0; color: var(--ink2); max-width: 40ch">Before marketing, I worked in industrial operations and consultative sales.</p>
+<p style="margin: 0; font-size: 13px; color: var(--muted)">Degree (tecnólogo) in Digital Social Media Management from UFMS. Courses in DSLR photography (CAC–UFRRJ), Python, drones, Storymaker (Nave do Conhecimento) and Sebrae. Studying cybersecurity at Hackers do Bem. Advanced English, intermediate Spanish.</p>
+</div>
+<ol style="flex: 2 1 520px; min-width: 0; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column">
+<li class="rv" style="display: flex; flex-wrap: wrap; gap: 4px 24px; padding: 20px 0; border-bottom: 1px solid var(--line)">
+<span style="flex: 0 0 140px; font-size: 15px; color: var(--muted)">Mar–Nov 2026</span>
+<div style="flex: 1 1 320px; min-width: 0">
+<div style="font-weight: 500">Marketing · Bashi Motors</div>
+<div style="font-size: 15px; color: var(--ink2)">Brand content, nine profiles, events, website, owner's manuals and automations.</div>
+</div>
+</li>
+<li class="rv" style="display: flex; flex-wrap: wrap; gap: 4px 24px; padding: 20px 0; border-bottom: 1px solid var(--line)">
+<span style="flex: 0 0 140px; font-size: 15px; color: var(--muted)">2021 – present</span>
+<div style="flex: 1 1 320px; min-width: 0">
+<div style="font-weight: 500">Independent content creator</div>
+<div style="font-size: 15px; color: var(--ink2)">Gaming channel (@perezynski), Viagem com Troco and participation in creating artwork for TV Globo, in partnership with Agência Innovus.</div>
+</div>
+</li>
+<li class="rv" style="display: flex; flex-wrap: wrap; gap: 4px 24px; padding: 20px 0; border-bottom: 1px solid var(--line)">
+<span style="flex: 0 0 140px; font-size: 15px; color: var(--muted)">2024 – 2026</span>
+<div style="flex: 1 1 320px; min-width: 0">
+<div style="font-weight: 500">Senior Travel Consultant · Beach Park</div>
+<div style="font-size: 15px; color: var(--ink2)">Consultative sales of high-value packages and experiences.</div>
+</div>
+</li>
+<li class="rv" style="display: flex; flex-wrap: wrap; gap: 4px 24px; padding: 20px 0; border-bottom: 1px solid var(--line)">
+<span style="flex: 0 0 140px; font-size: 15px; color: var(--muted)">2024</span>
+<div style="flex: 1 1 320px; min-width: 0">
+<div style="font-weight: 500">Sales Representative · PrimeFit</div>
+<div style="font-size: 15px; color: var(--ink2)">Prospecting, customer service and content to support sales.</div>
+</div>
+</li>
+<li class="rv" style="display: flex; flex-wrap: wrap; gap: 4px 24px; padding: 20px 0; border-bottom: 1px solid var(--line)">
+<span style="flex: 0 0 140px; font-size: 15px; color: var(--muted)">2017 – 2021</span>
+<div style="flex: 1 1 320px; min-width: 0">
+<div style="font-weight: 500">Bunge Alimentos</div>
+<div style="font-size: 15px; color: var(--ink2)">Continuous improvement with ISO audits, KPIs and PDCA, then production line operation with SAP.</div>
+</div>
+</li>
+</ol>
+</section>
+
+<section id="servicos" aria-labelledby="t-serv" style="border-top: 1px solid var(--line)">
+<div style="max-width: 1200px; margin: 0 auto; padding: 96px 24px; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h2 id="t-serv" class="rv" style="margin: 0; font-size: clamp(32px, 4vw, 44px); line-height: 1.08; letter-spacing: -0.025em">Also available for projects</h2>
+<p style="margin: 0; max-width: 56ch; color: var(--muted)">For small businesses that need marketing without building a team.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 24px">
+<div class="rv" style="flex: 1 1 260px; border-top: 1px solid var(--ink); padding-top: 16px"><h3 style="margin: 0 0 8px; font-size: 20px; line-height: 1.25; letter-spacing: -0.01em">Social media content</h3><p style="margin: 0; font-size: 15px; color: var(--ink2)">Scripting, shooting and editing short videos for Instagram and TikTok.</p></div>
+<div class="rv" style="flex: 1 1 260px; border-top: 1px solid var(--ink); padding-top: 16px"><h3 style="margin: 0 0 8px; font-size: 20px; line-height: 1.25; letter-spacing: -0.01em">Website and landing page</h3><p style="margin: 0; font-size: 15px; color: var(--ink2)">Light, straightforward sites ready to receive leads.</p></div>
+<div class="rv" style="flex: 1 1 260px; border-top: 1px solid var(--ink); padding-top: 16px"><h3 style="margin: 0 0 8px; font-size: 20px; line-height: 1.25; letter-spacing: -0.01em">AI automation</h3><p style="margin: 0; font-size: 15px; color: var(--ink2)">Workflows for publishing, customer inquiry triage and reports.</p></div>
+</div>
+</div>
+</section>
+
+<footer id="contato" style="background: var(--ink); color: var(--bg)">
+<div style="max-width: 1200px; margin: 0 auto; padding: 80px 24px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-end; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: clamp(32px, 4vw, 44px); line-height: 1.08; letter-spacing: -0.025em">Contact</h2>
+<p style="margin: 0; color: #D7CFC4; max-width: 48ch">Rio de Janeiro, RJ.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="mailto:rperezynski@gmail.com" class="btn" style="display: inline-flex; align-items: center; min-height: 46px; padding: 0 22px; background: var(--bg); color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 500; border-radius: 4px">rperezynski@gmail.com</a>
+<a href="https://www.linkedin.com/in/perezynski/" target="_blank" rel="noopener" class="btn" style="display: inline-flex; align-items: center; min-height: 46px; padding: 0 22px; border: 1px solid var(--bg); color: var(--bg); text-decoration: none; font-size: 15px; font-weight: 500; border-radius: 4px">LinkedIn</a>
+</div>
+</div>
+</footer>
+
+</div>
+
+<script>
+(function(){
+var reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+var vds = Array.prototype.slice.call(document.querySelectorAll('video.vd'));
+if (reduz || !('IntersectionObserver' in window)) {
+  vds.forEach(function(v){ v.pause(); });
+} else {
+  var vobs = new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      var v = e.target;
+      if (e.isIntersecting) { var r = v.play(); if (r && r.catch) r.catch(function(){}); }
+      else { v.pause(); }
+    });
+  }, { threshold: 0.25 });
+  vds.forEach(function(v){ vobs.observe(v); });
+}
+
+document.addEventListener('click', function(e){
+  var a = e.target.closest && e.target.closest('a[href^="#"]');
+  if (!a) return;
+  var alvo = document.getElementById(a.getAttribute('href').slice(1));
+  if (!alvo) return;
+  e.preventDefault();
+  var y0 = scrollY, y1 = alvo.getBoundingClientRect().top + y0 - 16;
+  if (reduz) { scrollTo(0, y1); return; }
+  var dist = y1 - y0, dur = Math.min(1100, 450 + Math.abs(dist) * 0.15), t0 = performance.now();
+  (function p(t){
+    var k = Math.min(1, (t - t0) / dur);
+    scrollTo({ top: y0 + dist * (1 - Math.pow(1 - k, 4)), behavior: 'instant' });
+    if (k < 1) requestAnimationFrame(p);
+  })(t0);
+});
+
+document.querySelectorAll('video.reel').forEach(function(v){
+  v.addEventListener('click', function(){
+    var ligar = v.muted;
+    document.querySelectorAll('video.reel').forEach(function(o){ o.muted = true; });
+    v.muted = !ligar; if (ligar) { var r = v.play(); if (r && r.catch) r.catch(function(){}); }
+  });
+});
+
+(function(){
+  var box = document.getElementById('metricas'); if (!box) return;
+  var its = Array.prototype.slice.call(box.querySelectorAll('.met')), base = box.querySelector('.met.on'), tm = null;
+  function sel(el){ its.forEach(function(o){ o.classList.toggle('on', o === el); }); }
+  its.forEach(function(el){ el.addEventListener('mouseenter', function(){ clearTimeout(tm); sel(el); }); });
+  box.addEventListener('mouseleave', function(){ clearTimeout(tm); tm = setTimeout(function(){ sel(base); }, 700); });
+})();
+
+var x13 = document.getElementById('x13-abrir');
+if (x13) x13.addEventListener('click', function(){
+  var bg = document.createElement('div');
+  bg.setAttribute('role', 'dialog'); bg.setAttribute('aria-modal', 'true'); bg.setAttribute('aria-label', 'Voltix X13 interactive 3D');
+  bg.style.cssText = 'position:fixed;inset:0;z-index:100;background:rgba(19,17,15,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:2vh 2vw';
+  var box = document.createElement('div');
+  box.style.cssText = 'position:relative;width:100%;height:calc(100% - 54px);max-width:1600px;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 30px 80px -30px rgba(0,0,0,.6)';
+  var f = document.createElement('iframe');
+  f.src = 'x13/index.html'; f.title = 'Voltix X13 interactive 3D'; f.setAttribute('allow', 'fullscreen; autoplay');
+  f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;display:block';
+  var x = document.createElement('button');
+  x.type = 'button'; x.textContent = 'Close'; x.setAttribute('aria-label', 'Close 3D view');
+  x.style.cssText = 'flex:none;min-height:44px;padding:0 24px;border:0;border-radius:4px;background:#F9F5EE;color:#13110F;font:500 14px Inter,system-ui,sans-serif;cursor:pointer';
+  function fechar(){ bg.remove(); document.removeEventListener('keydown', esc); x13.focus(); }
+  function esc(e){ if (e.key === 'Escape') fechar(); }
+  x.addEventListener('click', fechar);
+  bg.addEventListener('click', function(e){ if (e.target === bg) fechar(); });
+  document.addEventListener('keydown', esc);
+  box.appendChild(f); bg.appendChild(box); bg.appendChild(x); document.body.appendChild(bg); x.focus();
+});
+
+var mel = document.getElementById('metricas');
+var mEls = [document.getElementById('m1'), document.getElementById('m2'), document.getElementById('m3'), document.getElementById('m4')];
+var mVals = [84748, 6038417, 9900, 31180];
+var mDelays = [0, 0.1, 0.2, 0.3];
+function fmt(alvo, k, atraso){
+  var x = Math.max(0, Math.min(1, (k - atraso) / (1 - atraso)));
+  var e = 1 - Math.pow(1 - x, 4);
+  return Math.round(alvo * e).toLocaleString('en-US');
+}
+function contar(){
+  var t0 = performance.now(), dur = 1600;
+  (function passo(t){
+    var k = Math.min(1, (t - t0) / dur);
+    for (var i = 0; i < mEls.length; i++) {
+      if (mEls[i]) mEls[i].textContent = fmt(mVals[i], k, mDelays[i]);
+    }
+    if (k < 1) requestAnimationFrame(passo);
+  })(t0);
+}
+if (!reduz && 'IntersectionObserver' in window && mel) {
+  var mobs = new IntersectionObserver(function(es){
+    if (es.some(function(e){ return e.isIntersecting; })) { mobs.disconnect(); contar(); }
+  }, { threshold: 0.15 });
+  mobs.observe(mel);
+}
+
+var gb = document.querySelector('.gb');
+var its = gb ? Array.prototype.slice.call(gb.querySelectorAll('.gb-i')) : [];
+var fa = 0, dec = 0, pausa = false;
+function at(i){
+  if (i === fa || !its[i]) return;
+  its[fa].classList.remove('on');
+  its[fa].setAttribute('aria-expanded', 'false');
+  fa = i; dec = 0;
+  its[i].classList.add('on');
+  its[i].setAttribute('aria-expanded', 'true');
+}
+its.forEach(function(el, i){
+  ['mouseenter', 'focus', 'click'].forEach(function(ev){
+    el.addEventListener(ev, function(){ at(i); });
+  });
+});
+if (gb) {
+  gb.addEventListener('mouseenter', function(){ pausa = true; gb.classList.add('pausa'); });
+  gb.addEventListener('mouseleave', function(){ pausa = false; gb.classList.remove('pausa'); });
+  if (!reduz) setInterval(function(){
+    if (pausa) return;
+    dec += 100;
+    if (dec >= 5000) at((fa + 1) % its.length);
+  }, 100);
+}
+
+var ids = ['sobre','bashi','outros','canais','trajetoria','servicos','contato'];
+var links = Array.prototype.slice.call(document.querySelectorAll('.rail a'));
+function spy(){
+  var a = 'sobre';
+  ids.forEach(function(id){
+    var el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top <= innerHeight * 0.4) a = id;
+  });
+  links.forEach(function(l){ l.classList.toggle('on', l.getAttribute('href') === '#' + a); });
+}
+addEventListener('scroll', spy, { passive: true });
+spy();
+
+var cv = document.getElementById('campo');
+if (cv) {
+  var ctx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
+  var G = window.innerWidth < 700 ? 18 : 14, N = 14;
+  var W = 0, H = 0, cols = 0, rows = 0, f = null, mx = -9999, my = -9999, tx = -9999, ty = -9999;
+  function montar(){
+    W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cols = Math.ceil(W / G) + 1; rows = Math.ceil(H / G) + 1; f = new Float32Array(cols * rows);
+  }
+  montar();
+  addEventListener('resize', montar);
+  addEventListener('mousemove', function(e){ tx = e.clientX; ty = e.clientY; if (mx < -999) { mx = tx; my = ty; } });
+  document.documentElement.addEventListener('mouseleave', function(){ tx = ty = -9999; });
+  var t0 = performance.now();
+  function quadro(t){
+    var rol = Math.min(1, window.scrollY / (window.innerHeight * 0.85)), vis = 1 - rol * rol * (3 - 2 * rol);
+    if (document.hidden || vis < 0.02) {
+      ctx.clearRect(0, 0, W, H);
+      if (!reduz) requestAnimationFrame(quadro);
+      return;
+    }
+    var tt = (t - t0) / 1000 * 0.12;
+    if (tx > -999) { mx += (tx - mx) * 0.08; my += (ty - my) * 0.08; } else { mx = my = -9999; }
+    for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++) {
+      var px = x * G, py = y * G, u = px * 0.0022, v = (py + window.scrollY * 0.45) * 0.0026;
+      var h = Math.sin(u * 1.7 + tt * 2.1) * 0.55 + Math.cos(v * 2.3 - tt * 1.6) * 0.45
+            + Math.sin((u + v) * 2.9 + tt * 1.2) * 0.35 + Math.cos(u * 4.1 - v * 1.3 + tt) * 0.2;
+      var dx = px - mx, dy = py - my; h += 1.1 * Math.exp(-(dx * dx + dy * dy) / 26000);
+      f[y * cols + x] = h;
+    }
+    ctx.clearRect(0, 0, W, H);
+    for (var k = 0; k < N; k++) {
+      var lv = -2 + k * (4.4 / N), forte = k % 4 === 1;
+      ctx.beginPath();
+      for (var yy = 0; yy < rows - 1; yy++) for (var xx = 0; xx < cols - 1; xx++) {
+        var a = f[yy * cols + xx], b = f[yy * cols + xx + 1], c = f[(yy + 1) * cols + xx + 1], d = f[(yy + 1) * cols + xx];
+        var idx = (a > lv ? 8 : 0) | (b > lv ? 4 : 0) | (c > lv ? 2 : 0) | (d > lv ? 1 : 0);
+        if (idx === 0 || idx === 15) continue;
+        var X = xx * G, Y = yy * G;
+        var top = [X + G * (lv - a) / (b - a), Y], rig = [X + G, Y + G * (lv - b) / (c - b)];
+        var bot = [X + G * (lv - d) / (c - d), Y + G], lef = [X, Y + G * (lv - a) / (d - a)];
+        if (idx === 1 || idx === 14) { ctx.moveTo(lef[0], lef[1]); ctx.lineTo(bot[0], bot[1]); }
+        else if (idx === 2 || idx === 13) { ctx.moveTo(bot[0], bot[1]); ctx.lineTo(rig[0], rig[1]); }
+        else if (idx === 3 || idx === 12) { ctx.moveTo(lef[0], lef[1]); ctx.lineTo(rig[0], rig[1]); }
+        else if (idx === 4 || idx === 11) { ctx.moveTo(top[0], top[1]); ctx.lineTo(rig[0], rig[1]); }
+        else if (idx === 6 || idx === 9) { ctx.moveTo(top[0], top[1]); ctx.lineTo(bot[0], bot[1]); }
+        else if (idx === 7 || idx === 8) { ctx.moveTo(lef[0], lef[1]); ctx.lineTo(top[0], top[1]); }
+        else if (idx === 5) { ctx.moveTo(lef[0], lef[1]); ctx.lineTo(top[0], top[1]); ctx.moveTo(bot[0], bot[1]); ctx.lineTo(rig[0], rig[1]); }
+        else if (idx === 10) { ctx.moveTo(top[0], top[1]); ctx.lineTo(rig[0], rig[1]); ctx.moveTo(lef[0], lef[1]); ctx.lineTo(bot[0], bot[1]); }
+      }
+      ctx.strokeStyle = forte ? 'rgba(158,68,12,' + (0.04 + 0.36 * vis) + ')' : 'rgba(19,17,15,' + (0.02 + 0.08 * vis) + ')';
+      ctx.lineWidth = forte ? 1.25 : 1;
+      ctx.stroke();
+    }
+    if (!reduz) requestAnimationFrame(quadro);
+  }
+  requestAnimationFrame(quadro);
+}
+})();
+</script>
+</body>
+</html>
